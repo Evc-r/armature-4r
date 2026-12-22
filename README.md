@@ -15,6 +15,10 @@ node benchmark.js
 
 See [the architecture](ARCHITECTURE.md) for the module boundaries. The browser, tests and benchmarks share the same solver.
 
+## Interactive illustration
+
+The arm is drawn procedurally from the live joint positions. Hover a joint to lift its inspection cover. Use **Adjust controller** to reveal the solver and angle sliders, **Grid** for measured axes and **Manipulability** for the velocity ellipse. The half-circle button switches between paper and dark themes. The visual depth is illustrative. The kinematics remain planar.
+
 ## Experiments to try
 
 1. **Watch redundancy.** Select Target to freeze the goal. Enable Null space and choose Null-space optimization. Open Parameters and move Posture. Watch J1 move while the tracking error stays small. The cyan outline previews a nearby equal-tip pose, independent of the chosen bias.
