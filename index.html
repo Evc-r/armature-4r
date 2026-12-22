@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Armature 4R · Kinematics Lab</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3"><path d="M3 31h19M9 30l-3-12L21 5l10 9-4 7"/><circle cx="6" cy="18" r="4" fill="#101316"/><circle cx="21" cy="6" r="4" fill="#101316"/><path d="m22 20 5 1 4 4"/></svg>Armature <b>4R</b></div>
+<nav><button class="active" id="sim">Simulator</button><button id="learn">Math lab</button><button id="compare">Compare solvers</button></nav>
+<div class="status"><i></i><span id="state">Running</span><code>120 Hz</code></div></header>
+<main>
+<div class="bar"><div><h1>Planar arm <span>/</span> <small>4 DOF</small></h1></div>
+<div class="controls"><code id="time"></code><button id="reset" title="Reset simulation">↺ &nbsp;Reset</button><button id="step">▹│ Step</button><button class="primary" id="play">Ⅱ &nbsp; Pause</button></div></div>
+<div class="layout">
+<section class="world">
+<div class="toolbar"><div class="modes"><button id="point">⌖ &nbsp;Target</button><button id="orbit">∞ &nbsp;Figure 8</button><button id="draw">✎ &nbsp;Draw path</button></div>
+<div class="group"><button id="add" title="Add draggable obstacle">＋ Obstacle</button><button id="zoom" title="Toggle full reach view" aria-label="Toggle full reach">⛶</button></div></div>
+<div class="stage"><canvas id="arm" aria-label="Interactive arm. Click to place a target or drag a striped obstacle."></canvas>
+<div class="badge" id="warn"></div><div id="hint"></div></div>
+<div class="legend"><label><input type="checkbox" id="trail" checked>Tool trace</label><label><input type="checkbox" id="ellipse" checked>Manipulability</label><label><input type="checkbox" id="ghost">Null space</label><label><input type="checkbox" id="reach">Reach</label></div>
+</section>
+<section class="side">
+<h2><em>☷</em> Controller <button id="tune">Parameters</button></h2>
+<select id="solver" aria-label="Inverse kinematics method"></select>
+<div id="basic"></div>
+<div id="nulls"><label><input id="avoid" type="checkbox">Obstacle avoidance</label><label><input id="limits" type="checkbox">Joint-limit avoidance</label></div>
+<div class="rule"></div>
+<h2><em>∠</em> Joint angles <button id="straight">Straighten</button></h2>
+<div id="joints"></div>
+<div class="rule"></div>
+<h2>End effector <small>metres</small></h2>
+<div id="coords"></div>
+</section>
+</div>
+<div class="metrics">
+<section><h2>Tracking error <small>6 s</small></h2><div id="err"></div><canvas id="errorGraph"></canvas></section>
+<section><h2>Singular values <small>6 s</small></h2><div id="sig"></div><canvas id="singularGraph"></canvas></section>
+<section><h2>Jacobian <small>2 × 4</small></h2><div id="jac"></div><div id="stats"></div></section>
+</div>
+<section id="lab" hidden><h2>Math lab <button class="close">Close ×</button></h2><div class="tabs" id="topics"></div><article id="detail"></article></section>
+<section id="experiment" hidden><h2>Solver comparison <button class="close">Close ×</button></h2>
+<p>All four controllers run for 6 simulated seconds from the same pose toward a fixed goal. First hit measures time to 1 mm. Travel sums joint-step norms. Peak is the largest requested joint speed before limiting. Cap counts speed-limited steps out of 720.</p>
+<button id="standard">Reference trial</button> <button id="current" class="primary">Capture current pose &amp; target</button>
+<div id="results"></div><canvas id="plot"></canvas>
+<p>Position error in mm on a log₁₀(1 + error) scale, from 0 to 6 seconds. Row colors match the curves. Overlapping curves may coincide.</p></section>
+<footer>ARMATURE 4R &nbsp; / &nbsp; KINEMATICS LAB <span>SI units &nbsp; · &nbsp; Δt = 8.33 ms</span></footer>
+</main>
+<dialog id="settings"><h2>Controller parameters <button id="done">Done</button></h2><div id="advanced"></div>
+<p>Damping applies to damped least squares. Secondary weight and posture apply to null-space optimization. Posture biases joint 1 in rad/s. Use Target to hold a fixed goal.</p>
+<button id="remove">Remove last obstacle</button> <button id="clear">Clear obstacles</button></dialog>
+<script src="math.js"></script><script src="controller.js"></script><script src="view.js"></script><script src="app.js"></script>
+</body></html>
