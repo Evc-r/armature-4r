@@ -2,20 +2,45 @@
 
 **An interactive laboratory for differential inverse kinematics and MIT 18.06 linear algebra.** Move a four-link planar robot, inspect its matrices, and compare four ways to convert a two-dimensional tool command into four joint rates.
 
-### Run locally
+## Run locally
 
-Download and extract the repository or clone it with Git. Open **index.html** in a current desktop browser. All scripts and styles load locally. No build, server, package installation or robotics library is required.
-
-With Node.js 20 or newer, run the numerical checks and reproduce the experiments.
+Use Python 3.11 or newer. From this repository, create an isolated environment.
 
 ~~~sh
-node test.js
-node benchmark.js
+python -m venv .venv
 ~~~
 
-See [the architecture](ARCHITECTURE.md) for the module boundaries. The browser, tests and benchmarks share the same solver.
+Activate it with `.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` in Bash. Then run
 
-## Interactive illustration
+~~~sh
+python -m pip install -r requirements.txt
+python -m uvicorn server:app --host 127.0.0.1 --port 8761 --ws-max-size 67108864
+~~~
+
+Open [the simulator](http://127.0.0.1:8761/) in a modern browser. FastAPI serves the interface and the WebSocket endpoint together. Leave the server running. Opening the HTML file directly will bypass the backend. Stop with Ctrl+C. This is a local development application without user authentication. Keep it bound to loopback.
+
+## Architecture
+
+The solver in `engine.py` integrates joint rates at 120 Hz. `kinematics.py` constructs the frames, Jacobian, singular basis and trajectory samples. The client supplies the latest pose, goal and controls in one batch. The server returns the new pose, intermediate matrices, optional null-space preview and every fourth error sample. Internal integration steps skip unused basis completion and secondary costs. See [architecture](ARCHITECTURE.md).
+
+`server.py` serves a fixed list of assets and dispatches ordered JSON commands at `/ws`. The existing HTML, CSS and Canvas frontend uses `client.js` for transport, `app.js` for controls and `view.js` for drawing. Benchmark jobs use a separate connection. Reloading starts a fresh session. Default parameters live in `settings.json`.
+
+## Validation
+
+~~~sh
+python -m pytest -q
+python benchmark.py
+~~~
+
+`reference.json` contains numerical outputs recorded from the previous JavaScript implementation. Compare convergence time, travel, final error, peak speed, saturation and worst conditioning for all four controllers. The integration test loads the frontend and exchanges messages through FastAPI’s in-process WebSocket client.
+
+| Timed workload | Original Node 24 | Python 3.14 |
+|---|---:|---:|
+| Two starting poses × four controllers × 720 updates | 166 ms | 537 ms |
+
+Single local runs on Windows, excluding process startup, network and drawing. Python used NumPy 2.5.5 and SciPy 1.18.1. Timings vary with system load and include reporting overhead. They measure total batch runtime, not browser frame rate.
+
+## Using the simulator
 
 Four links connect the joint centers on a Cartesian grid. Hover a joint to see its angle. The controller opens beside the diagram on desktop. On smaller screens, select **Controller** to adjust the solver or edit angles. Toggle **Manipulability** to view the velocity ellipse.
 

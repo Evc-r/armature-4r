@@ -1,8 +1,7 @@
-# Architecture
+# Armature 4R architecture
 
-- math.js owns dense matrix operations, planar homogeneous transforms and the two-row singular system. All quantities use radians, metres and seconds.
-- controller.js takes an immutable pose and scene and returns a velocity decomposition and bounded next pose. Both the fixed-step browser loop and offline comparison use this function.
-- view.js maps world coordinates to a high-DPI canvas and draws geometry and telemetry. It never changes simulation state.
-- hardware.js renders links and joint markers at the projected solver coordinates.
-- app.js owns inputs, path sampling, clock, math inspection and experiment presentation. Classic scripts allow offline file access.
-- test.js and benchmark.js run the same numerical modules in Node. No package install or network access is required.
+The solver in `engine.py` integrates joint rates at 120 Hz. `kinematics.py` constructs the frames, Jacobian, singular basis and trajectory samples. The client supplies the latest pose, goal and controls in one batch. The server returns the new pose, intermediate matrices, optional null-space preview and every fourth error sample. Internal integration steps skip unused basis completion and secondary costs. See [architecture](ARCHITECTURE.md).
+
+The controller uses radians, metres and seconds. The browser clock accumulates elapsed time and requests whole integration steps. Each response carries an updated state, view data and ordered history samples. A reset or direct joint edit supersedes an older in-flight pose.
+
+The renderer projects solver coordinates into canvas pixels. `hardware.js` draws the link geometry. Changing canvas size, theme or graph scales has no effect on integration. `benchmark.py` and `test_engine.py` call the same numerical modules as the WebSocket endpoint.

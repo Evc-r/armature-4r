@@ -1,0 +1,40 @@
+{
+  "q": [
+    1.9547687622336491,
+    -1.3439035240356338,
+    -1.3089969389957472,
+    0.4363323129985824
+  ],
+  "o": {
+    "method": 3,
+    "gain": 9,
+    "damping": 0.12,
+    "speed": 2.4,
+    "posture": 0,
+    "avoid": true,
+    "limits": true,
+    "weight": 1,
+    "obstacles": [
+      {
+        "p": [
+          0.19,
+          0.19
+        ],
+        "r": 0.085
+      },
+      {
+        "p": [
+          -0.38,
+          0.57
+        ],
+        "r": 0.105
+      }
+    ]
+  },
+  "methods": [
+    "Jacobian transpose",
+    "Pseudoinverse",
+    "Damped least squares",
+    "Null-space optimization"
+  ]
+}
