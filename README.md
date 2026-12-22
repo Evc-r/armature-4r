@@ -17,7 +17,7 @@ See [the architecture](ARCHITECTURE.md) for the module boundaries. The browser, 
 
 ## Interactive illustration
 
-The arm is drawn procedurally from the live joint positions. Hover a joint to lift its inspection cover. Use **Adjust controller** to reveal the solver and angle sliders, **Grid** for measured axes and **Manipulability** for the velocity ellipse. The half-circle button switches between paper and dark themes. The visual depth is illustrative. The kinematics remain planar.
+Four links connect the joint centers on a Cartesian grid. Hover a joint to see its angle. The controller opens beside the diagram on desktop. On smaller screens, select **Controller** to adjust the solver or edit angles. Toggle **Manipulability** to view the velocity ellipse.
 
 ## Experiments to try
 
@@ -88,4 +88,3 @@ Reference trial from **[112°, −77°, −75°, 25°]** to **[0.67, 0.46] m**. 
 The null-space method matched the pseudoinverse's first hit while spending additional joint travel on clearance. In the separate obstacle test a disk at [−0.18, 0.22] m with radius 0.07 m initially overlaps the padded arm by 20.5 mm. After one second the gap is 76.8 mm and endpoint error is 0.0064 mm.
 
 **Near-singular stress trial.** Starting at [0, 0.00001, 0, 0] rad toward [0.8, 0.1] m produces an initial condition number near 627,249. The pseudoinverse requests a peak of 798,142 rad/s before limiting. Damping reduces that peak to 6.87 rad/s, with first hit increasing from 0.825 to 0.908 s. Peak demand, saturation count and worst conditioning expose sensitivity. These measurements characterize the selected trials and do not prove stability for every pose.
-

@@ -53,8 +53,8 @@ function mode(name){
 for(const key of ['point','orbit','draw'])$(key).onclick=()=>mode(key);
 for(const key of ['avoid','limits'])$(key).onchange=()=>m.o[key]=$(key).checked;
 function reset(){
-  $('grid').checked=false;
-  m={tilt:0,lift:[0,0,0,0],hover:-1,q:Robot.initial(),o:Robot.defaults(),running:true,rate:.21,history:[],ticks:0,
+  $('grid').checked=true;
+  m={hover:-1,q:Robot.initial(),o:Robot.defaults(),running:true,rate:.21,history:[],ticks:0,
     target:figure[0],full:false};
   bank=0;drag=null;mode('orbit');
   $('solver').selectedIndex=3;
@@ -75,18 +75,18 @@ $('add').onclick=()=>{
   m.o.obstacles.push({p:[-.25+(n%5)*.15,-.12+Math.floor(n/5)*.18],r:.07});
 };
 const arm=$('arm');
+if(innerWidth>880)toggleController();
 function toggleController(){
   const side=document.querySelector('.side');
   side.hidden=!side.hidden;
   $('controller').setAttribute('aria-expanded',!side.hidden);
-  $('controller').textContent=side.hidden?'Adjust controller  ›':'Hide controller  ×';
+  $('controller').textContent=side.hidden?'Controller':'Hide controller';
   if(!side.hidden && innerWidth<=880)side.scrollIntoView({behavior:'smooth'});
   if(side.hidden && innerWidth<=880)arm.scrollIntoView({block:'center'});
 }
 $('controller').onclick=$('hide').onclick=toggleController;
 $('theme').onclick=()=>document.body.classList.toggle('dark');
-const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-arm.onpointerleave=()=>{m.hover=-1;m.tilt=0;dirty=true};
+arm.onpointerleave=()=>{m.hover=-1;dirty=true};
 function position(e){
   const box=arm.getBoundingClientRect();
   return View.world([Algebra.clamp(e.clientX-box.left,0,box.width),Algebra.clamp(e.clientY-box.top,0,box.height)]);
@@ -105,7 +105,6 @@ arm.onpointermove=e=>{
   const p=position(e);
   if(!drag){
     m.hover=forward(m.q).points.slice(0,4).findIndex((v,i)=>norm(add(v,p,-1))<.08-i*.008);
-    m.tilt=reduced.matches?0:Algebra.clamp(p[0]-.15,-1,1);
     arm.style.cursor=m.hover>=0?'help':m.o.obstacles.some(o=>norm(add(o.p,p,-1))<o.r)?'grab':'crosshair';
     return;
   }
@@ -217,7 +216,7 @@ function show(){
   if(s.clearance<0)warnings.push('Obstacle contact');
   if(m.q.some(x=>Math.abs(x)>=Robot.limit))warnings.push('Joint limit');
   $('warn').textContent=warnings.join(' · ');
-  $('hint').textContent=m.mode==='draw'?'Draw a closed path · release to track':'Drag a target or obstacle · hover a joint';
+  $('hint').textContent=m.mode==='draw'?'Draw a closed path · release to track':'Drag the target or an obstacle';
   $('coords').innerHTML='<span></span><small>X</small><small>Y</small><span>Tool</span>'+s.tip.map(x=>'<div>'+fmt(x)+'</div>').join('')+'<span>Target</span>'+m.target.map(x=>'<b>'+fmt(x)+'</b>').join('');
   $('jac').innerHTML=matrix(s.J);
   $('stats').innerHTML='<span>Rank &nbsp;<b>'+s.rank+'</b></span><span>Nullity &nbsp;<b>'+(4-s.rank)+'</b></span><span>κ &nbsp;<b>'+fmt(s.condition,2)+'</b></span>';
@@ -234,12 +233,6 @@ function loop(now){
     while(bank>=dt){tick();bank-=dt}
   }
   frameTime=now;
-  m.lift=m.lift.map((v,i)=>{
-    const goal=+(m.hover===i);
-    if(Math.abs(v-goal)<.005 || reduced.matches)return goal;
-    dirty=true;
-    return v+(goal-v)*.16;
-  });
   if(m.running || dirty){show();dirty=false}
   requestAnimationFrame(loop);
 }

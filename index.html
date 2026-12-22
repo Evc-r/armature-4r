@@ -11,15 +11,15 @@
 <nav><button class="active" id="sim">Simulator</button><button id="learn">Math lab</button><button id="compare">Compare solvers</button></nav>
 <div class="status"><i></i><span id="state">Running</span><code>120 Hz</code><button id="theme" aria-label="Toggle dark theme" title="Toggle theme">◐</button></div></header>
 <main>
-<div class="bar"><h1>Four degrees of freedom.</h1><p>Explore the linear algebra of a planar robotic arm.</p>
-<div class="controls"><button id="controller" class="primary" aria-expanded="false">Adjust controller &nbsp; ›</button><button id="reset" title="Reset simulation">↺ &nbsp;Reset</button><button id="step">▹│ Step</button><button id="play">Ⅱ &nbsp; Pause</button></div></div>
+<div class="bar"><h1>Planar arm <small>4 DOF</small></h1>
+<div class="controls"><button id="controller" class="primary" aria-expanded="false">Controller</button><button id="reset" title="Reset simulation">↺ &nbsp;Reset</button><button id="step">▹│ Step</button><button id="play">Ⅱ &nbsp; Pause</button></div></div>
 <div class="layout">
 <section class="world">
 <div class="toolbar"><div class="modes"><button id="point">⌖ &nbsp;Target</button><button id="orbit">∞ &nbsp;Figure 8</button><button id="draw">✎ &nbsp;Draw path</button></div>
 <div class="group"><button id="add" title="Add draggable obstacle">＋ Obstacle</button><button id="zoom" title="Toggle full reach view" aria-label="Toggle full reach">⛶</button></div></div>
-<div class="stage"><canvas id="arm" aria-label="Interactive arm. Click to place a target or drag a striped obstacle or hover a joint."></canvas>
+<div class="stage"><canvas id="arm" aria-label="Interactive arm. Click to place a target or drag a obstacle or hover a joint."></canvas>
 <div class="badge" id="warn"></div><div id="hint"></div></div>
-<div class="legend"><code id="time"></code><label><input id="grid" type="checkbox">Grid</label><label><input type="checkbox" id="trail" checked>Tool trace</label><label><input type="checkbox" id="ellipse">Manipulability</label><label><input type="checkbox" id="ghost">Null space</label><label><input type="checkbox" id="reach">Reach</label></div>
+<div class="legend"><code id="time"></code><label><input id="grid" type="checkbox" checked>Grid</label><label><input type="checkbox" id="trail" checked>Tool trace</label><label><input type="checkbox" id="ellipse">Manipulability</label><label><input type="checkbox" id="ghost">Null space</label><label><input type="checkbox" id="reach">Reach</label></div>
 </section>
 <section class="side" hidden><button id="hide" aria-label="Close controller">×</button>
 <h2><em>☷</em> Controller <button id="tune">Parameters</button></h2>
