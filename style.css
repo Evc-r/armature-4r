@@ -163,4 +163,19 @@ nav{order:3;width:100%;height:38px;justify-content:space-evenly}
 #time{display:none}.matrix{gap:6px;font-size:12px}
 footer{letter-spacing:0;font-size:9px}
 }
-
+body,h1,h2,.brand,.brand b,.side h2,#lab h2,#experiment h2{font-family:Arial,sans-serif}
+header{height:62px;border-bottom:1px solid var(--line)}
+.brand{font-size:21px}
+.bar{display:flex;padding:18px 0;flex-wrap:wrap}
+h1{font-size:25px;font-weight:600;letter-spacing:-.8px}
+h1 small{font-size:14px}
+h2,.side h2{font-size:16px;font-weight:600}
+button,select{border-radius:6px}
+.controls button{padding:10px 14px}
+#play{background:var(--green);color:white}
+#controller{background:#f1f4f8;color:var(--ink)}
+.stage{border:1px solid var(--line);border-radius:8px;height:clamp(390px,52vh,610px)}
+#hint{bottom:8px}
+#err,#sig{font:24px Arial;letter-spacing:-.5px}
+.metrics section{padding:18px}
+@media(max-width:660px){header{height:auto}.bar{justify-content:center}.controls button{padding:9px}.stage{height:78vw}}

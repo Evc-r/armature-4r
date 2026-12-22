@@ -78,10 +78,7 @@ const View=(()=>{
     if(m.reach){c.setLineDash([7,6]);circle([ox,oy],1.1*k,'#a4d4ff05','#6a8297');c.setLineDash([])}
     m.o.obstacles.forEach(({p,r},i)=>{
       const a=at(p),R=r*k;
-      c.save();circle(a,R,'#fff',red,1.4);c.clip();
-      for(let t=-2*R;t<2*R;t+=7)line([add(a,[t-R,R]),add(a,[t+R,-R])],'#bb552c70');
-      c.restore();
-      circle(a,3,'#fff',red);
+      circle(a,R,'#fcefeb',red,1.3);
       text(add(a,[-16,R+16]),'OBS '+(i+1),red,10);
     });
     const pts=s.points.map(at),end=pts[4],goal=at(m.target);
@@ -106,18 +103,16 @@ const View=(()=>{
       const shadow=forward(q).points.map(at);
       line(shadow,blue,2,[6,4]);shadow.forEach(p=>circle(p,6,'#fff',blue));
     }
-    Hardware.draw(c,pts,k,m.tilt,m.lift);
-    if(m.grid || m.hover>=0){
-      pts.slice(0,4).forEach((p,i)=>{
-        const offset=[[-.12,-.065],[-.11,-.08],[.05,-.11],[.06,.082]][i];
-        if(m.grid || m.hover===i)text(add(p,offset,k),'J'+(i+1)+'  '+(m.q[i]/Algebra.rad).toFixed(1)+'°',blue,12);
-      });
+    Hardware.draw(c,pts,k);
+    if(m.hover>=0){
+      const i=m.hover,p=pts[i];
+      text([Math.min(w-85,p[0]+15),Math.max(16,p[1]-16)],'J'+(i+1)+'  '+(m.q[i]/Algebra.rad).toFixed(1)+'°',blue,12);
     }
-    circle(end,6,'#fff',lime,2);
+    circle(end,6,lime,'#fff',2);
     line([goal,end],lime,1,[3,3]);
     circle(goal,15,'#0076ed14',lime,1.6);circle(goal,3,lime);
     for(const dir of [[1,0],[-1,0],[0,1],[0,-1]])line([add(goal,dir,10),add(goal,dir,21)],lime,1.5);
-    text(add(goal,[goal[0]>w-90?-69:19,goal[1]<30?28:-18]),'TARGET',lime);
+
   }
   return {graph,scene,world:p=>inverse(p),lime,blue,purple,red};
 })();
