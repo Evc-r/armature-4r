@@ -4,54 +4,27 @@
 
 ## Run locally
 
-Use Python 3.11 or newer. From this repository, create an isolated environment.
+Use Python 3.11–3.14 in this repository. The interface runs locally with PySide6 and PyQtGraph.
 
-~~~sh
+```powershell
 python -m venv .venv
-~~~
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe main.py
+```
 
-Activate it with `.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` in Bash. Then run
+On macOS or Linux use `.venv/bin/python` in place of `.venv\Scripts\python.exe`. Run `python -m pytest -q` and `python benchmark.py` in the activated environment for regression tests and numerical trials.
 
-~~~sh
-python -m pip install -r requirements.txt
-python -m uvicorn server:app --host 127.0.0.1 --port 8761 --ws-max-size 67108864
-~~~
+![Desktop application](desktop.png)
 
-Open [the simulator](http://127.0.0.1:8761/) in a modern browser. FastAPI serves the interface and the WebSocket endpoint together. Leave the server running. Opening the HTML file directly will bypass the backend. Stop with Ctrl+C. This is a local development application without user authentication. Keep it bound to loopback.
+## Working with the lab
+
+Drag the target or either circular obstacle. Choose Draw to trace a closed path. Step advances 1/120 second. Straight pose exposes a rank-one Jacobian. Select null-space optimization and change posture to explore redundancy. Compare holds the current goal fixed for all four solvers.
+
+The left panel scrolls. Drag the pane dividers to expand the matrices or results. Export CSV writes the results table. The comparison plot uses orange, violet, blue, teal and navy in method order.
 
 ## Architecture
 
-The solver in `engine.py` integrates joint rates at 120 Hz. `kinematics.py` constructs the frames, Jacobian, singular basis and trajectory samples. The client supplies the latest pose, goal and controls in one batch. The server returns the new pose, intermediate matrices, optional null-space preview and every fourth error sample. Internal integration steps skip unused basis completion and secondary costs. See [architecture](ARCHITECTURE.md).
-
-`server.py` serves a fixed list of assets and dispatches ordered JSON commands at `/ws`. The existing HTML, CSS and Canvas frontend uses `client.js` for transport, `app.js` for controls and `view.js` for drawing. Benchmark jobs use a separate connection. Reloading starts a fresh session. Default parameters live in `settings.json`.
-
-## Validation
-
-~~~sh
-python -m pytest -q
-python benchmark.py
-~~~
-
-`reference.json` contains numerical outputs recorded from the previous JavaScript implementation. Compare convergence time, travel, final error, peak speed, saturation and worst conditioning for all four controllers. The integration test loads the frontend and exchanges messages through FastAPI’s in-process WebSocket client.
-
-| Timed workload | Original Node 24 | Python 3.14 |
-|---|---:|---:|
-| Two starting poses × four controllers × 720 updates | 166 ms | 537 ms |
-
-Single local runs on Windows, excluding process startup, network and drawing. Python used NumPy 2.5.5 and SciPy 1.18.1. Timings vary with system load and include reporting overhead. They measure total batch runtime, not browser frame rate.
-
-## Using the simulator
-
-Four links connect the joint centers on a Cartesian grid. Hover a joint to see its angle. The controller opens beside the diagram on desktop. On smaller screens, select **Controller** to adjust the solver or edit angles. Toggle **Manipulability** to view the velocity ellipse.
-
-## Experiments to try
-
-1. **Watch redundancy.** Select Target to freeze the goal. Enable Null space and choose Null-space optimization. Open Parameters and move Posture. Watch J1 move while the tracking error stays small. The cyan outline previews a nearby equal-tip pose, independent of the chosen bias.
-2. **See rank loss.** Click Straighten. The arm pauses and the ellipse collapses to a line. Place a goal closer to the base on the x-axis. Open Math lab → Rank & spaces. Inspect the projected velocity and residual. Step advances exactly 1/120 s. Run resumes tracking.
-3. **Test avoidance.** Drag a striped disk near the middle of a link. Toggle obstacle avoidance. Add disks with + Obstacle and remove them under Parameters. Only the null-space controller uses the two avoidance objectives.
-4. **Track a drawing.** Choose Draw path and drag across the grid. Release to close the path with a straight segment. The goal repeats at the selected speed in m/s. Switch to Figure 8 for a smooth reference. Clicking the grid outside drawing mode sets a static goal.
-5. **Isolate the solver.** Set joint angles with the sliders. Each edit pauses, frames the whole workspace and places the goal at the new tool position. Set a different goal, then choose Compare solvers → Capture current pose & target. The benchmark holds that goal fixed even during live path tracking. The square view button changes zoom.
-6. **Inspect a single update.** Pause and use Math lab → IK step. Change solver and compare primary velocity, projected motion and the actual bounded increment. Transforms shows each local and cumulative matrix. Telemetry samples at 30 Hz over six simulated seconds.
+`main.py` connects native input and rendering to the in-process `engine.Session`. The Qt timer advances the simulation. `desktop.py` supplies widgets, plotting and a background comparison worker. Each comparison uses independent simulation state. `settings.json` stores defaults. The tests include numerical fixtures and offscreen Qt interactions.
 
 ## Kinematic model
 

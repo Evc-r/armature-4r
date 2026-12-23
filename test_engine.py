@@ -72,35 +72,3 @@ def test_path():
     close(path_at(path, 1.5), [1, 0.5])
     close(path_at(path, 2 + np.sqrt(2) + 0.4), [0.4, 0])
     close(path_at([[1, 1]], 0), [1, 1])
-
-
-def exercise(ws):
-    ws.send_json({"init": True})
-    assert len(ws.receive_json()["figure"]) == 180
-    ws.send_json(
-        {
-            "o": o,
-            "q": home.tolist(),
-            "target": [0.67, 0.46],
-            "steps": 4,
-            "ticks": 0,
-            "mode": "orbit",
-            "ghost": True,
-            "distance": 0,
-            "rate": 0.21,
-        }
-    )
-    data = ws.receive_json()
-    assert data["ticks"] == 4 and len(data["s"]["shadow"]) == 5
-
-
-def test_channel():
-    from fastapi.testclient import TestClient
-    from server import app
-
-    with TestClient(app) as client:
-        assert client.get("/").status_code == 200
-        assert "const config=" in client.get("/client.js").text
-        assert client.get("/server.py").status_code == 404
-        with client.websocket_connect("/ws") as ws:
-            exercise(ws)
