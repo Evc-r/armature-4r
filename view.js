@@ -1,7 +1,7 @@
 'use strict';
 const View=(()=>{
   const lime='#0076ed', blue='#0054b6', purple='#8751c6', red='#bc4e27';
-  const {add,norm,scale,forward}=Algebra;
+  const {add,scale}=Algebra;
   const tau=Math.PI*2;
   function surface(el){
     const w=el.clientWidth,h=el.clientHeight,d=window.devicePixelRatio||1;
@@ -91,16 +91,9 @@ const View=(()=>{
       c.fillStyle='#925cf514';c.fill();c.strokeStyle=purple;c.lineWidth=1.5;c.stroke();
       line([[-a,0],[a,0]],'#b399ff9a',1,[4,4]);line([[0,-b],[0,b]],purple,1,[4,4]);c.restore();
     }
-    if(m.ghost && s.condition<100){
+    if(m.ghost && s.shadow){
       // Follow a kernel direction with a Newton correction at each substep.
-      let q=m.q;
-      for(let i=0;i<14;i++){
-        const f=forward(q), d=Algebra.svd(f.J);
-        if(d.condition>100)break;
-        q=add(q,Algebra.mv(d.N,s.v[s.rank]),.04);
-        q=add(q,Algebra.mv(d.pinv,add(s.tip,forward(q).tip,-1)));
-      }
-      const shadow=forward(q).points.map(at);
+      const shadow=s.shadow.map(at);
       line(shadow,blue,2,[6,4]);shadow.forEach(p=>circle(p,6,'#fff',blue));
     }
     Hardware.draw(c,pts,k);
